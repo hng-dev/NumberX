@@ -1,6 +1,9 @@
-# NumberX
+<div align="center">
+<img src="app/src/main/ic_launcher-playstore.png" alt="App Icon" width="120" />
+<h1>NumberX</h1>
+</div>
 
-NumberX is a number-guessing game for Android where you find the target number within a limited number of attempts.
+**NumberX is a number-guessing game for Android where you find the target number within a limited number of attempts.**
 
 * **Platform:** Android (APK)
 
@@ -15,6 +18,13 @@ NumberX is a number-guessing game for Android where you find the target number w
 * Choose a difficulty level in the start menu
 * Enter a number on the keypad and confirm with **Guess**
 * Fix input with **Delete** or start over with **Again**
+
+## Screenshots
+
+<p align="left">
+<img src="images/numberx_start_layout.jpg" alt="Screen 1" width="250" />
+<img src="images/numberx_difficulty_layout.jpg" alt="Screen 2" width="250" />
+<img src="images/numberx_gameplay_layout.jpg" alt="Screen 3" width="250" />
 
 ## Installation
 
