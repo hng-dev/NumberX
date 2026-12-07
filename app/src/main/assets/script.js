@@ -43,6 +43,8 @@ const t = isGerman ? texts.de : texts.en;
 document.documentElement.lang = isGerman ? "de" : "en";
 
 // Konstanten
+const canvas = document.getElementById("confettiAnimation");
+const ctx = canvas.getContext("2d");
 const game = document.getElementById("game");
 const gamePlay = document.getElementById("gamePlay");
 const infoOverlay = document.getElementById("infoOverlay");
@@ -63,6 +65,8 @@ const digitButtons = keyboard.querySelectorAll("button");
 const rotateInfo = document.getElementById("rotateInfo");
 
 // Variablen
+let particles = [];
+let confettiRunning = false;
 let minNumber = 1;
 let maxNumber = 100;
 let randomNumber = generateRandomNumber(maxNumber);
@@ -81,6 +85,15 @@ deleteButton.textContent = t.deleteButton;
 againButton.textContent = t.againButton;
 guessInput.placeholder = t.guessPlaceholder;
 rotateInfo.textContent = t.rotateInfo;
+
+// Fenstergröße für Konfetti ermitteln
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
 
 // Event Listener
 infoButton.addEventListener("click", function () {
@@ -162,6 +175,7 @@ function result() {
         instructionText.textContent = t.win;
         guessInput.disabled = true;
         document.getElementById("guessButton").disabled = true;
+        triggerWin();
         return;
     } else if (guess < randomNumber) {
         instructionText.textContent = t.higher(remainingGuesses);
@@ -215,6 +229,73 @@ function generateRandomNumber(max) {
             Math.floor(Math.random() * 9001) + 1000
         ];
         return categories[Math.floor(Math.random() * categories.length)];
+    }
+}
+
+// Konfetti erzeugen
+function createConfettiBurst(count = 120) {
+    const colors = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#ff924c", "#ffffff"];
+
+    for (let i = 0; i < count; i++) {
+        particles.push({
+            x: Math.random() * canvas.width,
+            y: -20 - Math.random() * 120,
+            w: 6 + Math.random() * 8,
+            h: 4 + Math.random() * 6,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            vx: (Math.random() - 0.5) * 4,
+            vy: 2 + Math.random() * 4,
+            angle: Math.random() * Math.PI * 2,
+            spin: (Math.random() - 0.5) * 0.2,
+            alpha: 1
+        });
+    }
+}
+
+// Animation berechnen
+function updateAndDrawConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.04;
+        p.angle += p.spin;
+
+        if (p.y > canvas.height * 0.75) {
+            p.alpha -= 0.025;
+        }
+
+        if (p.alpha <= 0 || p.y > canvas.height + 30) {
+            particles.splice(i, 1);
+            continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.angle);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+    }
+
+    if (particles.length > 0) {
+        requestAnimationFrame(updateAndDrawConfetti);
+    } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        confettiRunning = false;
+    }
+}
+
+// Konfetti auslösen
+function triggerWin() {
+    createConfettiBurst();
+
+    if (!confettiRunning) {
+        confettiRunning = true;
+        requestAnimationFrame(updateAndDrawConfetti);
     }
 }
 
